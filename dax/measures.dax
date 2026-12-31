@@ -1,0 +1,186 @@
+DEFINE
+
+MEASURE 'core fact_sales'[Total Transactions] =
+    COALESCE(COUNTROWS('core fact_sales'), 0)
+
+MEASURE 'core fact_sales'[Sale Lines] =
+    CALCULATE([Total Transactions], KEEPFILTERS('core fact_sales'[transaction_type] = "Sale"))
+
+MEASURE 'core fact_sales'[Sales Invoices] =
+    COALESCE(CALCULATE(DISTINCTCOUNT('core fact_sales'[invoice_id]), KEEPFILTERS('core fact_sales'[transaction_type] = "Sale")), 0)
+
+MEASURE 'core fact_sales'[Return Lines] =
+    CALCULATE([Total Transactions], KEEPFILTERS('core fact_sales'[transaction_type] = "Return"))
+
+MEASURE 'core fact_sales'[Return Invoice References] =
+    COALESCE(CALCULATE(DISTINCTCOUNT('core fact_sales'[invoice_id]), KEEPFILTERS('core fact_sales'[transaction_type] = "Return")), 0)
+
+MEASURE 'core fact_sales'[Selected Currency] =
+    SELECTEDVALUE('core fact_sales'[currency_code], "Multiple Currencies")
+
+MEASURE 'core fact_sales'[Currency Validation] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), "PASS", "Select One Currency")
+
+MEASURE 'core fact_sales'[Pre Discount Sales] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), SUM('core fact_sales'[pre_discount_sales]))
+
+MEASURE 'core fact_sales'[Sales Discount Value] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), SUM('core fact_sales'[sales_discount_value]))
+
+MEASURE 'core fact_sales'[Gross Sales] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), SUM('core fact_sales'[gross_sales]))
+
+MEASURE 'core fact_sales'[Return Value] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), SUM('core fact_sales'[return_value]))
+
+MEASURE 'core fact_sales'[Net Sales] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), SUM('core fact_sales'[net_sales]))
+
+MEASURE 'core fact_sales'[Sales Quantity] =
+    SUM('core fact_sales'[sales_quantity])
+
+MEASURE 'core fact_sales'[Return Quantity] =
+    SUM('core fact_sales'[return_quantity])
+
+MEASURE 'core fact_sales'[Net Quantity] =
+    SUM('core fact_sales'[signed_quantity])
+
+MEASURE 'core fact_sales'[Total Customers] =
+    DISTINCTCOUNT('core fact_sales'[customer_id])
+
+MEASURE 'core fact_sales'[Total Products] =
+    DISTINCTCOUNT('core fact_sales'[product_id])
+
+MEASURE 'core fact_sales'[Active Stores] =
+    DISTINCTCOUNT('core fact_sales'[store_id])
+
+MEASURE 'core fact_sales'[Active Employees] =
+    DISTINCTCOUNT('core fact_sales'[employee_id])
+
+MEASURE 'core fact_sales'[Active Trading Days] =
+    DISTINCTCOUNT('core fact_sales'[date_key])
+
+MEASURE 'core fact_sales'[Unique Transaction Keys] =
+    DISTINCTCOUNT('core fact_sales'[transaction_key])
+
+MEASURE 'core fact_sales'[Purchasing Customers] =
+    CALCULATE([Total Customers], KEEPFILTERS('core fact_sales'[transaction_type] = "Sale"))
+
+MEASURE 'core fact_sales'[Returning Customers] =
+    CALCULATE([Total Customers], KEEPFILTERS('core fact_sales'[transaction_type] = "Return"))
+
+MEASURE 'core fact_sales'[Products Sold] =
+    CALCULATE([Total Products], KEEPFILTERS('core fact_sales'[transaction_type] = "Sale"))
+
+MEASURE 'core fact_sales'[Products Returned] =
+    CALCULATE([Total Products], KEEPFILTERS('core fact_sales'[transaction_type] = "Return"))
+
+MEASURE 'core fact_sales'[Customer Return Incidence %] =
+    VAR Buyers = CALCULATETABLE(VALUES('core fact_sales'[customer_id]), KEEPFILTERS('core fact_sales'[transaction_type] = "Sale"))
+    VAR Returners = CALCULATETABLE(VALUES('core fact_sales'[customer_id]), KEEPFILTERS('core fact_sales'[transaction_type] = "Return"))
+    RETURN DIVIDE(COUNTROWS(INTERSECT(Buyers, Returners)), COUNTROWS(Buyers))
+
+MEASURE 'core fact_sales'[Repeat Customers] =
+    VAR OrdersByCustomer = ADDCOLUMNS(VALUES('core fact_sales'[customer_id]), "@Orders", [Sales Invoices])
+    RETURN COALESCE(COUNTROWS(FILTER(OrdersByCustomer, [@Orders] > 1)), 0)
+
+MEASURE 'core fact_sales'[Return Line Rate %] =
+    DIVIDE([Return Lines], [Total Transactions])
+
+MEASURE 'core fact_sales'[Return Value Rate %] =
+    DIVIDE([Return Value], [Gross Sales])
+
+MEASURE 'core fact_sales'[Revenue Retention %] =
+    DIVIDE([Net Sales], [Gross Sales])
+
+MEASURE 'core fact_sales'[Effective Discount Rate %] =
+    DIVIDE([Sales Discount Value], [Pre Discount Sales])
+
+MEASURE 'core fact_sales'[Average Order Value] =
+    DIVIDE([Gross Sales], [Sales Invoices])
+
+MEASURE 'core fact_sales'[Net Sales per Sales Invoice] =
+    DIVIDE([Net Sales], [Sales Invoices])
+
+MEASURE 'core fact_sales'[Return Quantity Rate %] =
+    DIVIDE([Return Quantity], [Sales Quantity])
+
+MEASURE 'core fact_sales'[Average Basket Size] =
+    DIVIDE([Sales Quantity], [Sales Invoices])
+
+MEASURE 'core fact_sales'[Average Selling Price] =
+    DIVIDE([Gross Sales], [Sales Quantity])
+
+MEASURE 'core fact_sales'[Average Refund per Unit] =
+    DIVIDE([Return Value], [Return Quantity])
+
+MEASURE 'core fact_sales'[Revenue per Customer] =
+    DIVIDE([Gross Sales], [Purchasing Customers])
+
+MEASURE 'core fact_sales'[Purchase Frequency] =
+    DIVIDE([Sales Invoices], [Purchasing Customers])
+
+MEASURE 'core fact_sales'[Repeat Customer Rate %] =
+    DIVIDE([Repeat Customers], [Purchasing Customers])
+
+MEASURE 'core fact_sales'[Revenue per Selling Product] =
+    DIVIDE([Gross Sales], [Products Sold])
+
+MEASURE 'core fact_sales'[Revenue per Active Store] =
+    DIVIDE([Gross Sales], [Active Stores])
+
+MEASURE 'core fact_sales'[Revenue per Active Employee] =
+    DIVIDE([Gross Sales], [Active Employees])
+
+MEASURE 'core fact_sales'[Sales Units per Active Employee] =
+    DIVIDE([Sales Quantity], [Active Employees])
+
+MEASURE 'core fact_sales'[Average Daily Net Sales] =
+    DIVIDE([Net Sales], [Active Trading Days])
+
+MEASURE 'core fact_sales'[First Transaction Date] =
+    MIN('core fact_sales'[transaction_date])
+
+MEASURE 'core fact_sales'[Last Transaction Date] =
+    MAX('core fact_sales'[transaction_date])
+
+MEASURE 'core fact_sales'[Previous Month Net Sales] =
+    CALCULATE([Net Sales], DATEADD('core dim_date'[full_date], -1, MONTH))
+
+MEASURE 'core fact_sales'[MoM Growth %] =
+    DIVIDE([Net Sales] - [Previous Month Net Sales], [Previous Month Net Sales])
+
+MEASURE 'core fact_sales'[Previous Year Net Sales] =
+    CALCULATE([Net Sales], SAMEPERIODLASTYEAR('core dim_date'[full_date]))
+
+MEASURE 'core fact_sales'[YoY Growth %] =
+    DIVIDE([Net Sales] - [Previous Year Net Sales], [Previous Year Net Sales])
+
+MEASURE 'core fact_sales'[Net Sales YTD] =
+    TOTALYTD([Net Sales], 'core dim_date'[full_date])
+
+MEASURE 'core fact_sales'[Category Revenue Share %] =
+    DIVIDE([Net Sales], CALCULATE([Net Sales], REMOVEFILTERS('core dim_product')))
+
+MEASURE 'core fact_sales'[Store Revenue Share %] =
+    DIVIDE([Net Sales], CALCULATE([Net Sales], REMOVEFILTERS('core dim_store')))
+
+MEASURE 'core fact_sales'[Duplicate Transaction Keys] =
+    [Total Transactions] - [Unique Transaction Keys]
+
+MEASURE 'core fact_sales'[Transaction Reconciliation] =
+    [Total Transactions] - [Sale Lines] - [Return Lines]
+
+MEASURE 'core fact_sales'[Quantity Reconciliation] =
+    [Sales Quantity] - [Return Quantity] - [Net Quantity]
+
+MEASURE 'core fact_sales'[Revenue Reconciliation] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), ROUND([Gross Sales] - [Return Value] - [Net Sales], 2))
+
+MEASURE 'core fact_sales'[Discount Reconciliation] =
+    IF(HASONEVALUE('core fact_sales'[currency_code]), ROUND([Pre Discount Sales] - [Sales Discount Value] - [Gross Sales], 2))
+
+MEASURE 'core fact_sales'[Model Validation] =
+    IF([Duplicate Transaction Keys] = 0 && [Transaction Reconciliation] = 0 && [Quantity Reconciliation] = 0 && HASONEVALUE('core fact_sales'[currency_code]) && [Revenue Reconciliation] = 0 && [Discount Reconciliation] = 0, "PASS", "REVIEW")
+
+EVALUATE SUMMARIZECOLUMNS('core dim_currency'[currency_code], "Net", [Net Sales], "Validation", [Model Validation])
