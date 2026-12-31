@@ -2,7 +2,37 @@
 
 **Mohamed Magdy** · SQL Server · Power BI · DAX
 
-Across 6,416,827 transaction lines, which stores drive growth and where are markdowns concentrated? Currency-specific checks keep sales and refunds comparable.
+**CNY net sales grew 33.32% in 2024, the fastest of four currency groups.**
+
+[![Global fashion retail · Overview](previews/overview.png)](previews/overview.png)
+
+<details>
+<summary>Explore merchandise, customers and stores, returns</summary>
+
+### Merchandise
+
+[![Global fashion retail · Merchandise](previews/merchandise.png)](previews/merchandise.png)
+
+### Customers and stores
+
+[![Global fashion retail · Customers and stores](previews/customers-and-stores.png)](previews/customers-and-stores.png)
+
+### Returns
+
+[![Global fashion retail · Returns](previews/returns.png)](previews/returns.png)
+
+</details>
+
+## Key insights
+
+- Across 6,416,827 transaction lines and 35 stores, year-over-year net sales also rose 7.27% in EUR, 5.71% in GBP and 5.04% in USD.
+- December was the peak month in all four groups. March 2025 is incomplete.
+
+## Business impact
+
+Plan holiday stock by market using local unit demand and return rates. Keep sales in their native currencies until a common exchange-rate convention is established.
+
+---
 
 ## Project files
 
@@ -23,3 +53,5 @@ This public edition contains selected analysis code. Source records, local conne
 [Download the PBIR report definition](power-bi/report-pbir.zip) · 4 report pages · 218 visual definitions
 
 This archive contains the report layout and field bindings. It excludes the semantic model, imported data, external images and custom branding. To render the visuals in Power BI Desktop, extract the archive and place a compatible model in a sibling folder named `fashion-retail.SemanticModel`. Open `definition.pbir` inside the report folder. The layout alone cannot display live values.
+
+[View Mohamed Magdy’s portfolio](https://github.com/mohamedmagdyda-bot)
