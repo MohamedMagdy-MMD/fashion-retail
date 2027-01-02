@@ -32,6 +32,14 @@
 
 Plan holiday stock by market using local unit demand and return rates. Keep sales in their native currencies until a common exchange-rate convention is established.
 
+## Dataset & resources
+
+[Find matching data on Kaggle](https://www.kaggle.com/datasets/ricgomes/global-fashion-retail-stores-dataset) · [Power BI layout](power-bi/report-pbir.zip)
+
+Start with `transactions.csv` and the store and product lookups. The analysis used 6,416,827 lines across 35 stores. Compare sales within currencies and treat March 2025 as partial.
+
+Select **Download** on Kaggle. Sign-in may be required. This listing is a reference for reproduction. The exact original download version is unconfirmed.
+
 ---
 
 ## Project files
